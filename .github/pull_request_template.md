@@ -8,11 +8,11 @@
 -
 
 ## Boundary & Invariant Checklist
-- [ ] Stayed strictly within the task spec's `Allowed Paths` (no silent `kestrel-proto` drift)
+- [ ] Stayed strictly within the task spec's `Allowed Paths` (no silent `kestrel-proto` drift, did NOT edit `docs/TASKS.md` in feature branch)
 - [ ] Zero `.unwrap()` in non-test code and zero undocumented `unsafe`
 - [ ] No blocking SQLite / BLAKE3 / image / capture work on Tokio worker threads
 - [ ] No raw image/file bytes stored in SQLite (`BlobStore` only)
-- [ ] Updated `docs/TASKS.md` (and `docs/CRATE_NOTES.md` if any crate quirk was discovered)
+- [ ] Appended any discovered crate quirk to `docs/CRATE_NOTES.md` (and updated `Cargo.lock` if dependencies changed)
 
 ## Verification Gates
 - [ ] `cargo fmt --all -- --check`

@@ -9,8 +9,8 @@
 ## Allowed Paths (Hard Scope Boundary)
 - `crates/kestrel-server/Cargo.toml` (dev-dependencies only, e.g., `kestrel-client-core`)
 - `crates/kestrel-server/tests/m1_e2e.rs` (new integration test suite)
-- `docs/TASKS.md` (status update only)
-- `docs/CRATE_NOTES.md` (optional)
+- `docs/CRATE_NOTES.md` (optional — append only)
+- *(Do NOT edit `docs/TASKS.md` in feature branches; the merger updates `docs/TASKS.md` on `main` after merge.)*
 
 ## Goal
 Prove Milestone 1 end-to-end in `cargo test --workspace` with zero mocks: boot a real `KestrelServer` on `127.0.0.1:0` with a temp data directory, connect two independent `ClientController` instances (Alice & Bob) over real `quinn` QUIC, exercise every M1 feature, restart the server, and verify full persistence.
@@ -18,10 +18,11 @@ Prove Milestone 1 end-to-end in `cargo test --workspace` with zero mocks: boot a
 ## Requirements
 Write `crates/kestrel-server/tests/m1_e2e.rs` proving all of the following in deterministic, non-flaky async tests (with timeouts on every recv so a broken handler fails fast instead of hanging CI):
 
-1. **Auth & Initial Sync:**
-   - Boot `KestrelServer` in a fresh temp dir (`127.0.0.1:0`).
-   - Connect Alice and Bob with distinct Ed25519 `IdentityKeypair`s.
-   - Both receive `Authenticated` with the seeded `#general` channel.
+1. **Auth, Join Code & Initial Sync:**
+   - Boot `KestrelServer` in a fresh temp dir (`127.0.0.1:0`) with an optional `join_code` configured.
+   - Verify a client with the wrong `join_code` is rejected cleanly before registration.
+   - Connect Alice (first user -> `ADMINISTRATOR`) and Bob (`member_default()`) with distinct Ed25519 `IdentityKeypair`s and valid `join_code`.
+   - Both receive `Authenticated` with the seeded `#general` channel and resolve each other's `UserProfile`s (`ClientStore.users` updated via `Authenticated` + `UserUpdated`).
 2. **Real-Time Chat, Edits & Reactions:**
    - Alice sends `"hello kestrel"` in `#general` -> Bob receives it over QUIC in real time.
    - Bob adds a reaction `"🔥"` -> Alice observes the reaction count = 1; Bob toggles it off -> count = 0.

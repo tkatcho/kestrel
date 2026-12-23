@@ -96,9 +96,13 @@ impl BlobStore for FsBlobStore {
 
     async fn get(&self, hash: &Blake3Hash) -> Result<Bytes> {
         let path = self.blob_path(hash);
-        let bytes = fs::read(&path)
-            .await
-            .map_err(|e| ProtoError::NotFound(format!("{hash}: {e}")))?;
+        let bytes = fs::read(&path).await.map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                ProtoError::NotFound(format!("{hash}: {e}"))
+            } else {
+                ProtoError::Storage(format!("failed reading blob {hash}: {e}"))
+            }
+        })?;
         Ok(Bytes::from(bytes))
     }
 
@@ -142,6 +146,7 @@ mod tests {
 
         store.delete(&h1).await.expect("delete");
         assert!(!store.exists(&h1).await.expect("deleted"));
+        assert!(matches!(store.get(&h1).await, Err(ProtoError::NotFound(_))));
         let _ = fs::remove_dir_all(&tmp_dir).await;
     }
 }

@@ -18,6 +18,6 @@ async fn main() {
         sqlite = %cfg.sqlite_path().display(),
         blobs = %cfg.blobs_dir().display(),
         pragmas_lines = SERVER_PRAGMAS_SQL.lines().count(),
-        "kestrel-server bootstrap ready (wire sqlx + quinn in M1)"
+        "kestrel-server bootstrap ready (wire rusqlite + quinn in M1)"
     );
 }

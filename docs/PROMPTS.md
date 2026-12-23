@@ -1,22 +1,24 @@
 # Throw-Agents-at-Kestrel Prompt Cheat Sheet
 
-Copy-paste one line. The repo's `AGENTS.md`, `CLAUDE.md`, `docs/TASKS.md`, `docs/specs/`, `.agents/skills/`, and `.claude/commands/` handle everything else automatically.
+Copy-paste one line. The repo's `AGENTS.md`, `CLAUDE.md`, `docs/PLAYBOOK.md`, `docs/TASKS.md`, `docs/specs/`, `.agents/skills/`, and `.claude/commands/` handle everything else automatically.
+
+> **Workspace Root Tip (Antigravity):** Always open `kestrel/` (or `kestrel-wt-M1-XX/`) directly as your workspace root — never a parent folder — so Antigravity auto-loads `.agents/skills/` and `AGENTS.md`.
 
 ---
 
 ## Step 0 — What Do We Build Right Now?
 
 1. **First PR (1 person, ~10 min):** Land **`M1-00`** (`kestrel-proto` contract) and merge it to `main`.
-2. **Immediately after `M1-00` merges (Wave 1 — up to 5 agents in parallel!):**
-   - Friend A (Claude Code): `M1-01` (`kestrel-crypto`), then `M1-02` (`kestrel-server` SQLite)
-   - Friend B (Claude Code): `M1-04` (`kestrel-transport` `quinn` QUIC), then `M1-03` (`kestrel-server` thumbnails) or `M1-06` (`kestrel-client-core`)
-   - You (Antigravity): `M1-07` (`kestrel-ui` GPUI shell) — or launch a `/teamwork` swarm across any unclaimed `READY` tasks!
+2. **Immediately after `M1-00` merges (Wave 1 — 4 zero-conflict lanes in parallel!):**
+   - Friend A (Claude Code): `M1-01` (`kestrel-crypto`), then `M1-02` (`kestrel-server` SQLite) -> `M1-03` (`kestrel-server` thumbnails)
+   - Friend B (Claude Code): `M1-04` (`kestrel-transport` `quinn` QUIC + `BlobTransport`), then `M1-06` (`kestrel-client-core`)
+   - You (Antigravity): `M1-07` (`kestrel-ui` GPUI `0.3` shell) — or launch a `/teamwork` swarm across any unclaimed `READY` tasks!
 
 ---
 
 ## For You (Antigravity)
 
-Open Kestrel in Antigravity and paste any of these:
+Open `kestrel/` (or a worktree) in Antigravity and paste any of these:
 
 - **Build a specific task:**
   > `Build M1-00 following AGENTS.md and docs/specs/M1-00-proto-contract.md.`
@@ -64,4 +66,4 @@ claude
 ### 3. Open PR & cross-review
 - Push the worktree branch (`git push -u origin HEAD`) and open a PR into `main`.
 - **Golden rule:** Antigravity reviews Claude's PRs; Claude reviews Antigravity's PRs.
-- Once merged, flip the task to `DONE` in `docs/TASKS.md` (and flip newly unblocked tasks to `READY`), pull `main`, and grab the next wave!
+- Once merged, the merger flips the task to `DONE` in `docs/TASKS.md` directly on `main` (never inside feature branches!) and flips newly unblocked tasks to `READY`, then everyone pulls `main` and grabs the next wave!

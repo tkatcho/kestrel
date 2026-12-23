@@ -51,7 +51,7 @@ Raw media files are **never** stored as `BLOB` columns inside SQLite. Instead, `
 | Traffic Type | Protocol & Crates | Why |
 |---|---|---|
 | **Server chat & signaling** | `quinn` (QUIC bidirectional streams) | 0-RTT reconnects, zero TCP head-of-line blocking, built-in TLS 1.3 |
-| **Server voice & multi-stream video** | `quinn` + `moq-rs` (Media-over-QUIC) | Streamer uploads **once**; server fans out encrypted frames to N viewers on **isolated per-stream QUIC tracks** so 3 simultaneous 1440p60 streams never choke voice or each other |
+| **Server voice & multi-stream video** | `quinn` + `moq-net` / `moq-transport` (Media-over-QUIC) | Streamer uploads **once**; server fans out encrypted frames to N viewers on **isolated per-stream QUIC tracks** so 3 simultaneous 1440p60 streams never choke voice or each other |
 | **Browser Guest Voice access** | WebTransport over HTTP/3 + WebCodecs | Accountless voice guests join directly from a modern browser without installing the desktop app |
 | **1-on-1 DMs / trusted friend calls** | Optional direct P2P via `iroh` (built on `quinn`) | Zero server bandwidth for trusted 1-on-1 calls, with automatic relay fallback and an IP-privacy toggle |
 
@@ -71,7 +71,7 @@ Raw media files are **never** stored as `BLOB` columns inside SQLite. Instead, `
 1. **Capture (Windows):** DXGI Desktop Duplication / Windows Graphics Capture (WGC) with per-window or full-display selection.
 2. **Hardware Encode/Decode First:** NVENC (NVIDIA), AMF (AMD), QuickSync (Intel) preferring **AV1 -> HEVC -> H.264**.
 3. **Automatic Software Fallback & Negotiation:** If sender or viewer lacks hardware support for AV1/HEVC, `CodecNegotiator` automatically negotiates a codec every viewer can decode smoothly (`openh264` / `rav1e` / `dav1d` fallback).
-4. **Zero-Copy Display:** Hardware-decoded NV12/BGRA textures hand directly to GPU rendering surfaces inside `gpui` to keep CPU usage minimal even with 3 simultaneous streams.
+4. **Low-Overhead Display:** Probe GPUI `RenderImage` upload throughput vs shared Direct3D 11/12 GPU surface interop (or native child `HWND` swapchain) in M3 so CPU usage stays minimal even with 3 simultaneous streams.
 
 ### Voice & Stream Audio Pipeline
 - **Capture / Playback (Windows):** WASAPI low-latency shared/exclusive mode + per-application audio loopback capture (so screen shares capture only the game/app audio, not everyone's voices).

@@ -44,6 +44,6 @@ Write-Host "  Path:   $worktreePath"
 Write-Host "  Branch: $branchName"
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
-Write-Host "  Claude Code:  cd `"$worktreePath`" && claude"
+Write-Host "  Claude Code:  Set-Location `"$worktreePath`"; claude"
 Write-Host "                then run: /kestrel-work $TaskId"
-Write-Host "  Antigravity:  Open `"$worktreePath`" and say: Build $TaskId"
+Write-Host "  Antigravity:  Open `"$worktreePath`" directly as workspace root and say: Build $TaskId"

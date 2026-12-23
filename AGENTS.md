@@ -20,19 +20,25 @@ When a user tells you to work on Kestrel (e.g., `"build M1-02"`, `"pick the next
    - Never edit files outside the task spec's `Allowed Paths` unless strictly required by a workspace `Cargo.toml` dependency declared in the spec.
    - Never silently modify `crates/kestrel-proto`. Contract changes happen in dedicated `*-00` contract tasks first.
 5. **Inspect real crate APIs before coding:**
-   - Never guess APIs for fast-moving crates (`gpui`, `quinn`, `moq-rs`, `davey`, `openmls`, `rusqlite`, `ed25519-dalek`, `iroh`). Check `Cargo.toml`, `cargo doc --no-deps`, or `~/.cargo/registry/src/` first.
+   - Never guess APIs for fast-moving crates (`gpui`, `quinn`, `moq-net`, `moq-transport`, `davey`, `openmls`, `rusqlite`, `ed25519-dalek`, `iroh`). Check `Cargo.toml`, `cargo doc --no-deps`, or `~/.cargo/registry/src/` first.
    - If you hit and solve a non-obvious API/version quirk, append a 3–5 line note to `docs/CRATE_NOTES.md`.
-6. **Prove it with tests & mandatory gates:**
-   - Write every unit and headless integration test required by the spec. Never settle for "it compiles".
+6. **Prove it with tests & mandatory gates (Empirical Proof, not "it compiles"):**
+   - Write every unit, negative-error, and headless integration test required by the spec. Never settle for "it compiles".
    - Run all 3 quality gates and fix every warning/error before finishing:
      ```bash
      cargo fmt --all -- --check
      cargo clippy --workspace --all-targets -- -D warnings
      cargo test --workspace
      ```
-7. **Update board & summarize for PR:**
-   - Mark the task `IN REVIEW` (or `DONE` if merged) in `docs/TASKS.md` and note the branch name.
-   - Output a concise PR summary: Task ID, files changed, tests added/passing, any `CRATE_NOTES.md` additions, and which downstream tasks this unblocks.
+7. **Refinery Rule (Never edit `docs/TASKS.md` in feature branches) & PR Summary:**
+   - Do **NOT** edit `docs/TASKS.md` inside your feature branch — that creates merge conflicts across parallel PRs. The coordinator/merger flips `docs/TASKS.md` on `main` right after merge.
+   - Output a concise PR summary: Task ID, branch, files changed, empirical test proof (exact test output), any `CRATE_NOTES.md` additions, and which downstream tasks this unblocks.
+
+### Stop Rules (Prevent Context Rot & Slop)
+- **Workspace root check:** Always open `kestrel/` (or `kestrel-wt-<ID>/`) directly as the workspace root so Antigravity discovers `.agents/skills/` and `AGENTS.md`.
+- **No silent contract workarounds:** If blocked by a missing type/trait in `crates/kestrel-proto`, STOP and report the exact gap rather than hacking around it or secretly editing `kestrel-proto`.
+- **Two-strike rule:** If the same crate API / compiler error fails twice, stop guessing and inspect the actual crate source in `~/.cargo/registry/src/` (then log the fix in `docs/CRATE_NOTES.md`).
+- **Keep sessions lean:** Follow Research -> Spec/Plan -> Implement (RPI) in fresh contexts rather than grinding in a saturated session; see `docs/PLAYBOOK.md`.
 
 ---
 
@@ -42,7 +48,7 @@ When a user tells you to work on Kestrel (e.g., `"build M1-02"`, `"pick the next
 |---|---|---|
 | `crates/kestrel-proto` | **Frozen contract**: IDs, wire frames, SQLite schema, storage/media/transport traits, RBAC permissions | Runtime I/O, networking, SQLite drivers, UI code |
 | `crates/kestrel-crypto` | Ed25519 identity & challenge-response, DAVE/MLS E2EE (`davey` + `openmls`), BLAKE3 hashing, ChaCha20-Poly1305 E2EE attachment envelopes | Network sockets, SQLite queries, UI code |
-| `crates/kestrel-transport` | `quinn` QUIC transport, `moq-rs` per-stream media relay, WebTransport gateway, optional `iroh` P2P DMs, `InMemoryClientTransport` | Video encoding, SQLite queries, UI widgets |
+| `crates/kestrel-transport` | `quinn` QUIC transport, `moq-net`/`moq-transport` per-stream media relay, WebTransport gateway, optional `iroh` P2P DMs, `InMemoryClientTransport` | Video encoding, SQLite queries, UI widgets |
 | `crates/kestrel-media` | Windows-first capture (DXGI/WGC), GPU/SW video codecs (NVENC/AMF/QSV + SW fallback), Opus FEC/PLC + AEC + denoise, WASAPI | Network sockets, SQLite, UI layout |
 | `crates/kestrel-server` | Single-binary self-hosted server: SQLite WAL + FTS5, content-addressed `FsBlobStore`, thumbnails/blurhash, rooms, guest voice tokens | Desktop GUI, client caching |
 | `crates/kestrel-client-core` | Headless client state (`ClientStore`), controller, local `client.sqlite` cache, dual-thread state, persisted per-user stream volume/mute | `gpui` rendering code |

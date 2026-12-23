@@ -8,7 +8,7 @@ Run an adversarial review of this change (especially valuable when reviewing Ant
    - Load the diff (`gh pr diff <num>` or `git diff main...<branch>`).
    - Identify the Task ID and read `docs/specs/<TASK-ID>-*.md`, `AGENTS.md`, and `crates/<crate>/AGENTS.md`.
 2. **Audit every failure mode:**
-   - **Scope & Contract Drift:** Did it touch files outside `Allowed Paths` or modify `kestrel-proto` without a `*-00` contract task?
+   - **Scope & Contract Drift:** Did it touch files outside `Allowed Paths`, edit `docs/TASKS.md` inside a feature branch (Refinery violation), or modify `kestrel-proto` without a `*-00` contract task?
    - **Tokio Blocking:** Are SQLite queries, BLAKE3 blob hashing, image thumbnailing, capture, or encoding running on Tokio worker threads instead of `spawn_blocking` / OS threads?
    - **Storage Invariants:** Are raw media bytes kept strictly out of SQLite (`BlobStore` only)? Are WAL + `foreign_keys = ON` enabled?
    - **Auth & Security:** Are unauthenticated frames rejected? Are frame sizes capped before allocation? Are secrets redacted from `Debug`/logs? Is there any E2EE bypass?

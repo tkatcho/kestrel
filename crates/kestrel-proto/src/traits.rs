@@ -45,7 +45,7 @@ pub trait ControlTransport: Send + Sync {
     async fn recv(&self) -> Result<ServerFrame>;
 }
 
-/// Isolated per-stream media track publisher/subscriber (`moq-rs` over `quinn`).
+/// Isolated per-stream media track publisher/subscriber (`moq-net`/`moq-transport` over `quinn`).
 #[async_trait]
 pub trait MediaTrackTransport: Send + Sync {
     async fn publish_frame(&self, stream_id: StreamId, pts_us: u64, payload: Bytes) -> Result<()>;

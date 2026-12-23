@@ -157,12 +157,39 @@ impl ThemeTokens {
             ),
         };
 
-        let (accent_hex, accent_fg) = match accent {
-            AccentId::Copper => (RgbaHex::rgb(0xE07B47), RgbaHex::rgb(0x14110F)),
-            AccentId::Slate => (RgbaHex::rgb(0x6D9DF0), RgbaHex::rgb(0x0E131D)),
-            AccentId::Sage => (RgbaHex::rgb(0x52B788), RgbaHex::rgb(0x0C1712)),
-            AccentId::Rose => (RgbaHex::rgb(0xDF647D), RgbaHex::rgb(0x1A0C10)),
-            AccentId::Sand => (RgbaHex::rgb(0xD9A84E), RgbaHex::rgb(0x19140A)),
+        let is_light = matches!(theme, ThemeId::Paper);
+
+        let (accent_hex, accent_fg) = if is_light {
+            // WCAG 2.1 AA light-mode contrast overrides matching docs/design-reference/kestrel-native-ui.html
+            match accent {
+                AccentId::Copper => (RgbaHex::rgb(0xB84D1E), RgbaHex::rgb(0xFFFFFF)),
+                AccentId::Slate => (RgbaHex::rgb(0x2558CC), RgbaHex::rgb(0xFFFFFF)),
+                AccentId::Sage => (RgbaHex::rgb(0x1F734D), RgbaHex::rgb(0xFFFFFF)),
+                AccentId::Rose => (RgbaHex::rgb(0xBE294B), RgbaHex::rgb(0xFFFFFF)),
+                AccentId::Sand => (RgbaHex::rgb(0x8A5D10), RgbaHex::rgb(0xFFFFFF)),
+            }
+        } else {
+            match accent {
+                AccentId::Copper => (RgbaHex::rgb(0xE07B47), RgbaHex::rgb(0x14110F)),
+                AccentId::Slate => (RgbaHex::rgb(0x6D9DF0), RgbaHex::rgb(0x0E131D)),
+                AccentId::Sage => (RgbaHex::rgb(0x52B788), RgbaHex::rgb(0x0C1712)),
+                AccentId::Rose => (RgbaHex::rgb(0xDF647D), RgbaHex::rgb(0x1A0C10)),
+                AccentId::Sand => (RgbaHex::rgb(0xD9A84E), RgbaHex::rgb(0x19140A)),
+            }
+        };
+
+        let (success, warning, danger) = if is_light {
+            (
+                RgbaHex::rgb(0x126B34),
+                RgbaHex::rgb(0x8F4906),
+                RgbaHex::rgb(0xB52222),
+            )
+        } else {
+            (
+                RgbaHex::rgb(0x4CC38A),
+                RgbaHex::rgb(0xE5A94C),
+                RgbaHex::rgb(0xE55B64),
+            )
         };
 
         let (radius_panel_px, radius_control_px, radius_server_icon_px) = match radius {
@@ -191,9 +218,9 @@ impl ThemeTokens {
             border_strong,
             accent: accent_hex,
             accent_fg,
-            success: RgbaHex::rgb(0x4CC38A),
-            warning: RgbaHex::rgb(0xE5A94C),
-            danger: RgbaHex::rgb(0xE55B64),
+            success,
+            warning,
+            danger,
             metrics: LayoutMetrics {
                 rail_width_px: 212.0,
                 sidebar_width_px: 232.0,
@@ -228,5 +255,20 @@ mod tests {
         assert_eq!(t.metrics.channel_font_px, 13.5);
         assert_eq!(t.metrics.radius_control_px, 4.0);
         assert_eq!(t.metrics.speaking_ring_px, 2.0);
+        assert_eq!(t.accent, RgbaHex::rgb(0xE07B47));
+    }
+
+    #[test]
+    fn paper_theme_uses_wcag_light_contrast_overrides() {
+        let paper = ThemeTokens::resolve(
+            ThemeId::Paper,
+            AccentId::Copper,
+            RadiusPreset::Sharp,
+            Density::Cozy,
+        );
+        assert_eq!(paper.accent, RgbaHex::rgb(0xB84D1E));
+        assert_eq!(paper.accent_fg, RgbaHex::rgb(0xFFFFFF));
+        assert_eq!(paper.success, RgbaHex::rgb(0x126B34));
+        assert_eq!(paper.danger, RgbaHex::rgb(0xB52222));
     }
 }

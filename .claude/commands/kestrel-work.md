@@ -26,7 +26,7 @@ Follow this exact procedure:
    cargo clippy --workspace --all-targets -- -D warnings
    cargo test --workspace
    ```
-7. **Update docs & print PR summary:**
-   - Update the task's status in `docs/TASKS.md` to `IN REVIEW` with your branch name.
-   - Append any newly discovered crate API quirk to `docs/CRATE_NOTES.md`.
-   - Output a clean PR summary (Task ID, branch, files changed, tests added/passing, downstream tasks unblocked).
+7. **Refinery Rule, memory & PR summary:**
+   - Do **NOT** edit `docs/TASKS.md` inside your feature branch (to prevent parallel PR merge conflicts; the merger updates `docs/TASKS.md` on `main` right after merge).
+   - Append any newly discovered crate API quirk to the bottom of `docs/CRATE_NOTES.md`.
+   - Output a clean PR summary with empirical proof (Task ID, branch, files changed, exact test output, downstream tasks unblocked).

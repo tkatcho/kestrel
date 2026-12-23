@@ -16,7 +16,7 @@ Use this skill to aggressively audit a teammate's PR or branch before merging in
    - Inspect the branch diff against `main` (`git diff main...<branch>` or `gh pr diff <num>`).
    - Identify the Task ID from the PR/branch and read its spec in `docs/specs/` plus `AGENTS.md` and the crate's `AGENTS.md`.
 2. **Audit against Kestrel's 7 Critical Failure Modes:**
-   - **Scope & Contract Drift:** Did the PR touch files outside `Allowed Paths` or silently modify `crates/kestrel-proto` without a `*-00` contract task?
+   - **Scope & Contract Drift:** Did the PR touch files outside `Allowed Paths`, edit `docs/TASKS.md` inside a feature branch (Refinery violation), or silently modify `crates/kestrel-proto` without a `*-00` contract task?
    - **Tokio Starvation:** Are any `rusqlite` queries, `blake3` hashes of large payloads, image decode/resize calls, capture loops, or codec calls running directly on async Tokio workers instead of `spawn_blocking` / dedicated OS threads?
    - **Storage Violations:** Are any raw image/attachment bytes stored inside SQLite instead of `BlobStore`? Are `SERVER_PRAGMAS_SQL` (`WAL`, `foreign_keys = ON`) applied?
    - **Security & Auth:** Can unauthenticated clients send chat/blob/voice frames? Are secret keys leaked in `Debug`/`tracing`? Are frame lengths capped before allocation? Is there any unencrypted E2EE fallback?

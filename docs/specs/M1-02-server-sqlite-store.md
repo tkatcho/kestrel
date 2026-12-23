@@ -10,10 +10,10 @@
 - `crates/kestrel-server/Cargo.toml`
 - `crates/kestrel-server/src/sqlite_store.rs` (new module)
 - `crates/kestrel-server/src/lib.rs` (only add `pub mod sqlite_store;`)
-- `docs/TASKS.md` (status update only)
-- `docs/CRATE_NOTES.md` (optional)
+- `docs/CRATE_NOTES.md` (optional — append only)
+- *(Do NOT edit `docs/TASKS.md` in feature branches; the merger updates `docs/TASKS.md` on `main` after merge.)*
 
-> Note: Do NOT touch `blob_store.rs` or `main.rs` so `M1-03` can run in parallel with zero merge conflicts!
+> Note: Do NOT touch `blob_store.rs` or `main.rs`. Because `M1-02` and `M1-03` both add one dependency to `crates/kestrel-server/Cargo.toml` and one `pub mod` line to `crates/kestrel-server/src/lib.rs`, prefer running `M1-02` before `M1-03` in Lane A (or let the coordinator/refinery resolve the 2-line merge cleanly).
 
 ## Goal
 Implement persistent, non-blocking SQLite (WAL + FTS5) storage in `kestrel-server` satisfying `MessageStore` and `AuthStore` from `kestrel-proto`.
@@ -27,15 +27,16 @@ Implement persistent, non-blocking SQLite (WAL + FTS5) storage in `kestrel-serve
    - Every SQLite operation runs off Tokio worker threads (either via a dedicated single-writer/connection worker thread or `Arc<Mutex<Connection>>` inside `tokio::task::spawn_blocking`).
    - Return `ProtoError::Storage(_)` or `ProtoError::NotFound(_)` — zero `.unwrap()`.
 3. **Full `MessageStore` & `AuthStore` Implementation:**
-   - Users: `upsert_user_by_pubkey`, `get_user_by_id`, `get_user_by_pubkey`, `list_users`.
+   - Users: `upsert_user_by_pubkey` (grants `PermissionFlags::ADMINISTRATOR` to the first registered user when `users` is empty, and `PermissionFlags::member_default()` to subsequent users; preserves existing permissions on re-login), `get_user_by_id`, `get_user_by_pubkey`, `list_users`.
    - Channels: `list_channels`, `create_channel`.
    - Messages:
-     - `insert_message` persists message + attachment metadata rows atomically in a SQLite transaction.
-     - `list_channel_messages` excludes soft-deleted messages (`deleted_at IS NULL`), excludes thread replies (`parent_message_id IS NULL`), hydrates `attachments`, `reactions`, and `ThreadSummary` (`reply_count`, `last_reply_at`, `last_reply_author`), and supports `before: Option<MessageId>` cursor pagination.
+     - `insert_message` persists message (including optional `thread_title`) + attachment metadata rows atomically in a SQLite transaction.
+     - `get_message(id)` fetches a single non-deleted message for authorization checks.
+     - `list_channel_messages` excludes soft-deleted messages (`deleted_at IS NULL`), excludes thread replies (`parent_message_id IS NULL`), hydrates `attachments`, `reactions`, and `ThreadSummary` (`title` from `thread_title` or truncated first 60 chars of parent `body`, `reply_count`, `last_reply_at`, `last_reply_author`), and supports `before: Option<MessageId>` cursor pagination.
      - `list_thread_replies(parent_id)` returns replies ordered chronologically (`id ASC`).
      - `edit_message`, `soft_delete_message`, `set_message_pinned`.
      - `toggle_reaction` inserts or deletes `(message_id, user_id, emoji)` atomically and returns `true` if added, `false` if removed.
-     - `search_messages` queries `messages_fts` safely (sanitizing FTS5 query syntax so special characters don't crash SQLite) and returns matching non-deleted messages.
+     - `search_messages` queries `messages_fts` safely (sanitizing FTS5 query syntax so special characters don't crash SQLite, joining `messages` with `deleted_at IS NULL`) and returns matching non-deleted messages.
 
 ## Required Tests
 - [ ] Startup applies WAL mode (`PRAGMA journal_mode` returns `"wal"`) and `foreign_keys = 1`.

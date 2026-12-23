@@ -1,7 +1,7 @@
 //! QUIC / Media-over-QUIC transport layer & optional `iroh` P2P DM transport.
 //!
 //! - Server chat & signaling: `quinn` bidirectional QUIC streams (M1)
-//! - Server voice & multi-stream video: `quinn` + `moq-rs` isolated per-stream tracks (M2–M3)
+//! - Server voice & multi-stream video: `quinn` + `moq-net`/`moq-transport` isolated per-stream tracks (M2–M3)
 //! - Browser Guest Voice: WebTransport over HTTP/3 (M4)
 //! - 1-on-1 trusted DMs: Optional `iroh` QUIC P2P with relay fallback (M4)
 

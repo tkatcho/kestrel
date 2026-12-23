@@ -10,10 +10,10 @@
 - `crates/kestrel-server/Cargo.toml`
 - `crates/kestrel-server/src/media_ingest.rs` (new module)
 - `crates/kestrel-server/src/lib.rs` (only add `pub mod media_ingest;`)
-- `docs/TASKS.md` (status update only)
-- `docs/CRATE_NOTES.md` (optional)
+- `docs/CRATE_NOTES.md` (optional — append only)
+- *(Do NOT edit `docs/TASKS.md` in feature branches; the merger updates `docs/TASKS.md` on `main` after merge.)*
 
-> Note: Do NOT modify `sqlite_store.rs` or `main.rs` so `M1-02` can run in parallel without conflicts!
+> Note: Do NOT modify `sqlite_store.rs` or `main.rs`. Because `M1-02` and `M1-03` both touch `crates/kestrel-server/{Cargo.toml,src/lib.rs}`, run sequentially in Lane A or let the coordinator merge the 2-line export cleanly.
 
 ## Goal
 Build the attachment ingestion service on top of `BlobStore` (`FsBlobStore`) that deduplicates uploaded files by BLAKE3 hash and—for unencrypted images—extracts `width`/`height`, generates a compact `blurhash`, and stores a downscaled WebP/PNG thumbnail blob off the Tokio worker threads.
