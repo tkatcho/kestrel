@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kestrel-proto",
+    "crates/kestrel-crypto",
+    "crates/kestrel-transport",
+    "crates/kestrel-media",
+    "crates/kestrel-server",
+    "crates/kestrel-client-core",
+    "crates/kestrel-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "warn"
+dbg_macro = "deny"
+todo = "warn"
+
+[workspace.dependencies]
+async-trait = "0.1"
+blake3 = "1.5"
+bytes = "1.7"
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.41", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.11", features = ["v7", "serde"] }
+
+# Internal workspace crates
+kestrel-proto = { path = "crates/kestrel-proto" }
+kestrel-crypto = { path = "crates/kestrel-crypto" }
+kestrel-transport = { path = "crates/kestrel-transport" }
+kestrel-client-core = { path = "crates/kestrel-client-core" }
+# kestrel-media = { path = "crates/kestrel-media" } # uncomment in M2 when client-core wires audio/video

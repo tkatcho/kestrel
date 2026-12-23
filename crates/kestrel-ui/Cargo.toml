@@ -1,0 +1,17 @@
+[package]
+name = "kestrel-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kestrel-client-core.workspace = true
+serde.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# Milestone 1 GPUI activation (uncomment once Windows SDK / DirectX shader tools are ready):
+# gpui = "0.2"

@@ -1,0 +1,12 @@
+[package]
+name = "kestrel-client-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+kestrel-proto.workspace = true
+serde.workspace = true

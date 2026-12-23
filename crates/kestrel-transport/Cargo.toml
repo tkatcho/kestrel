@@ -1,0 +1,14 @@
+[package]
+name = "kestrel-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+kestrel-proto.workspace = true
+serde.workspace = true
+tokio.workspace = true

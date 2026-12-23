@@ -1,0 +1,12 @@
+/target
+Cargo.lock
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/data/
+/cache/
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log

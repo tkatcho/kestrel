@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check-windows:
+    name: Windows (Primary Target)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test workspace
+        run: cargo test --workspace
+
+  check-linux-server:
+    name: Linux (Self-Hosted Server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy server & core crates
+        run: cargo clippy -p kestrel-proto -p kestrel-crypto -p kestrel-transport -p kestrel-server -p kestrel-client-core --all-targets -- -D warnings
+      - name: Test server & core crates
+        run: cargo test -p kestrel-proto -p kestrel-crypto -p kestrel-transport -p kestrel-server -p kestrel-client-core
