@@ -21,9 +21,33 @@ crates/
 └── kestrel-ui/           # Native GPUI desktop client & theme tokens
 ```
 
-## Quickstart
+## Throw AI Agents at Kestrel (Antigravity + Claude Code)
+
+This repo is pre-wired for **pure-AI parallel development** across **Antigravity** and **Claude Code**:
+
+- **Rules:** [`AGENTS.md`](AGENTS.md) (Antigravity / universal) + [`CLAUDE.md`](CLAUDE.md) (Claude Code) + per-crate `crates/*/AGENTS.md`.
+- **Live Task Board & Waves:** [`docs/TASKS.md`](docs/TASKS.md) with executable specs in [`docs/specs/`](docs/specs/).
+- **Shared Agent Memory:** [`docs/CRATE_NOTES.md`](docs/CRATE_NOTES.md) (discovered API quirks shared across all teammates' agents).
+- **Copy-Paste Prompts:** [`docs/PROMPTS.md`](docs/PROMPTS.md) for 1-line launches, swarms, and cross-model PR reviews.
+
+### 10-Second Start
+1. **Spin up an isolated worktree:**
+   ```powershell
+   # Windows PowerShell
+   .\scripts\new-worktree.ps1 M1-00 proto-contract
+   ```
+   ```bash
+   # macOS / Linux / Git Bash
+   ./scripts/new-worktree.sh M1-00 proto-contract
+   ```
+2. **Tell your agent to go:**
+   - **Claude Code:** `/kestrel-status` then `/kestrel-work M1-00`
+   - **Antigravity:** `"Build M1-00"` (or `/teamwork` once Wave 1 unlocks!)
+3. **Cross-model review PRs:** Claude reviews Antigravity PRs (`/kestrel-review`), Antigravity reviews Claude PRs (`kestrel-pr-review` skill).
+
+## Local Quality Gates
 ```bash
-# Check formatting, lints, and run all unit + integration tests
+# Run all 3 CI gates in one command (or ./scripts/check.sh / .\scripts\check.ps1)
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
@@ -34,6 +58,3 @@ cargo run -p kestrel-server
 # Run the desktop UI bootstrap
 cargo run -p kestrel-ui
 ```
-
-## Team & Claude Agent Onboarding
-Read **`CLAUDE.md`**, **`docs/ARCHITECTURE.md`**, and **`docs/MILESTONES.md`** before opening a branch. Use isolated `git worktree`s scoped to your assigned crate.
